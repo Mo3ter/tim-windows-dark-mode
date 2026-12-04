@@ -1,4 +1,4 @@
-# TIM Dark
+# TIM Dark Mode | TIM 深色模式
 
 一个实验性的 Windows TIM 深色模式项目。脚本处理本机 TIM 资源和部分绘制逻辑，让界面以深色背景和浅色文字显示；不同界面的适配仍不完整。
 
