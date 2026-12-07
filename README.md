@@ -34,6 +34,7 @@ $timDir = 'C:\software\TIM'
 - [资源格式与颜色路径](docs/FORMATS.md)
 - [输入文字补丁（TIM 3.4.8.22124）](docs/INPUT-WHITE.md)
 - [图片和收藏表情路径修复（TIM 3.4.8.22124）](docs/PASTE-PATH.md)
+- [聊天图片占位图的临时恢复（TIM 3.5.1.22172）](docs/IMAGE-PREVIEW.md)
 - [排查注意事项](docs/TRAPS.md)
 
 本项目不是腾讯官方项目，不包含 TIM 安装包、原始 DLL 或资源素材。代码采用 [MIT 许可证](LICENSE)。
