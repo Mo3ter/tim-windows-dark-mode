@@ -189,6 +189,10 @@ def cmd_apply(roots, only=None, dry=False, force=None):
             continue
         try:
             im = Image.open(io.BytesIO(png))
+            # The recolorer writes only one PNG frame. Preserve GIF/APNG
+            # playback and loader timing by leaving these assets untouched.
+            if im.format == "GIF" or getattr(im, "is_animated", False):
+                continue
             im.load()
         except Exception:
             continue
