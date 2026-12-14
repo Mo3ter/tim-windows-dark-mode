@@ -91,7 +91,7 @@ def stats_of(img):
     im = img.convert("RGBA")
     small = im.copy()
     small.thumbnail((64, 64))
-    px = list(small.getdata())
+    px = small.get_flattened_data() if hasattr(small, "get_flattened_data") else list(small.getdata())
     opaque = [p for p in px if p[3] > 32]
     if not opaque:
         return dict(n=0, achro=0.0, mean_l=0.0, mean_a=0.0)
@@ -110,9 +110,14 @@ def load_png_bytes(path, data):
     return None, data, False
 
 
-def encode(img, is_gft):
+def encode(img, source_format):
     buf = io.BytesIO()
-    img.save(buf, format="PNG", optimize=True)
+    if source_format == "JPEG":
+        img.convert("RGB").save(buf, format="JPEG", quality=90, optimize=True)
+    elif source_format == "PNG":
+        img.save(buf, format="PNG", optimize=True)
+    else:
+        raise ValueError("Unsupported skin format: %s" % source_format)
     return buf.getvalue()
 
 
@@ -128,7 +133,8 @@ def iter_files(roots):
 def cmd_scan(roots):
     print("%-9s %-58s %5s %5s %6s %5s" % ("size", "path", "W", "H", "achro", "meanL"))
     for f in iter_files(roots):
-        data = open(f, "rb").read()
+        with open(f, "rb") as stream:
+            data = stream.read()
         header, png, is_gft = load_png_bytes(f, data)
         if png is None:
             print("SKIP (no png payload):", f)
@@ -183,15 +189,15 @@ def cmd_apply(roots, only=None, dry=False, force=None):
         rel = os.path.relpath(f, roots[0])
         if only and not re.search(only, rel, re.I):
             continue
-        data = open(f, "rb").read()
+        with open(f, "rb") as stream:
+            data = stream.read()
         header, png, is_gft = load_png_bytes(f, data)
         if png is None:
             continue
         try:
             im = Image.open(io.BytesIO(png))
-            # The recolorer writes only one PNG frame. Preserve GIF/APNG
-            # playback and loader timing by leaving these assets untouched.
-            if im.format == "GIF" or getattr(im, "is_animated", False):
+            # Only rewrite static images with a matching encoder.
+            if im.format not in ("PNG", "JPEG") or getattr(im, "is_animated", False):
                 continue
             im.load()
         except Exception:
@@ -204,7 +210,9 @@ def cmd_apply(roots, only=None, dry=False, force=None):
             out = chrome_flip(im)
         else:
             out = night_shift(im)
-        newpng = encode(out, is_gft)
+        if out.tobytes() == im.convert("RGBA").tobytes():
+            continue
+        newpng = encode(out, im.format)
         if is_gft:
             newdata = gft_join(header, newpng)
         else:

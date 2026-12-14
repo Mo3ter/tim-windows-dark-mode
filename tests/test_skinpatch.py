@@ -10,6 +10,24 @@ import skinpatch
 
 
 class SkinPatchTests(unittest.TestCase):
+    def test_jpeg_stays_jpeg_and_darkens(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root, "tim_bg.jpg")
+            Image.new("RGB", (32, 16), "white").save(path)
+            skinpatch.cmd_apply([root])
+            with Image.open(path) as image:
+                self.assertEqual((image.format, image.size), ("JPEG", (32, 16)))
+                self.assertLess(max(image.getpixel((0, 0))), 125)
+
+    def test_bmp_and_unchanged_png_are_byte_identical(self):
+        with tempfile.TemporaryDirectory() as root:
+            for ext in ("bmp", "png"):
+                path = Path(root, "icon." + ext)
+                Image.new("RGB", (3, 3), "red").save(path)
+                original = path.read_bytes()
+                skinpatch.cmd_apply([root], force="chrome")
+                self.assertEqual(original, path.read_bytes())
+
     def test_gif_and_animated_png_are_preserved_even_under_forced_recolor(self):
         with tempfile.TemporaryDirectory() as root:
             for extension in ("gif", "png"):

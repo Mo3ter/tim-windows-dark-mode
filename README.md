@@ -29,6 +29,26 @@ $timDir = 'C:\software\TIM'
 
 请保留原始备份。安装会关闭并重新启动 TIM；独立输入文字补丁需要单独还原。TIM 更新后需要重新验证，其他版本不要直接套用。
 
+## 可选的 TIM 控件查询兼容补丁
+
+仅适用于已验证的 TIM 3.5.1.22172 深色版 GF.dll。仅当界面自动化工具读取控件后出现周期性卡顿，且可以接受下述限制时使用。基础构建不会自动启用此项。
+
+**读屏和自动化工具可能无法识别 TIM 内部聊天控件。** 补丁让 GF 对客户端区域使用默认辅助功能处理路径，持续生效，不区分请求来源。它会修改本机 DLL，无法保留厂商原始签名。无需后台服务，不改 Windows 设置。依赖读屏的用户请勿启用。
+
+先正常退出 TIM，再根据需要单独执行对应命令。将安装目录改为实际路径。
+
+```powershell
+$timDir = 'C:\software\TIM'
+# 检查当前版本和状态
+python tools/tim_accessibility.py --tim-dir $timDir status
+# 启用并保留 GF.dll.before-msaa-fallback
+python tools/tim_accessibility.py --tim-dir $timDir apply
+# 如需恢复到此前的深色版，单独运行下行
+# python tools/tim_accessibility.py --tim-dir $timDir restore
+```
+
+更新 TIM、重新构建或还原基础深色补丁前，请先还原此项。遇到文件校验失败应停止，不要跳过校验。详见[测试记录](docs/TRAPS.md)。
+
 ## 更多说明
 
 - [资源格式与颜色路径](docs/FORMATS.md)
